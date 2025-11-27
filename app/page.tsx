@@ -1,27 +1,25 @@
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
+import { XIcon } from 'lucide-react';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import z from 'zod';
+
+import { FormCheckbox, FormInput, FormSelect, FormTextArea } from '@/components/form';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
   Field,
   FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
-  FieldLabel,
   FieldLegend,
   FieldSeparator,
   FieldSet,
 } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { XIcon } from 'lucide-react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import { toast } from 'sonner';
-import z from 'zod';
+import { SelectItem } from '@/components/ui/select';
 import { createProject } from './src/actions/project';
 import { PROJECT_STATUS, projectSchema } from './src/schemas/project';
 
@@ -68,74 +66,32 @@ export default function Home() {
     <div className='container px-4 mx-auto my-6 '>
       <form onSubmit={form.handleSubmit(onSubmit)}>
         <FieldGroup>
-          <Controller
+          <FormInput
             name='name'
+            label='Name'
             control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={field.name}>Name</FieldLabel>
-                <Input
-                  id={field.name}
-                  {...field}
-                  aria-invalid={fieldState.invalid} // for styles for input red border on error
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
           />
 
-          <Controller
+          <FormSelect
             name='status'
+            label='Status'
             control={form.control}
-            render={({ field: { onChange, onBlur, ...restField }, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor={restField.name}>Status</FieldLabel>
-                <Select
-                  {...restField}
-                  onValueChange={onChange}
-                >
-                  <SelectTrigger
-                    onBlur={onBlur}
-                    id={restField.name}
-                    aria-invalid={fieldState.invalid}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
+          >
+            {PROJECT_STATUS.map((status) => (
+              <SelectItem
+                key={status}
+                value={status}
+              >
+                {status}
+              </SelectItem>
+            ))}
+          </FormSelect>
 
-                  <SelectContent>
-                    {PROJECT_STATUS.map((status) => (
-                      <SelectItem
-                        key={status}
-                        value={status}
-                      >
-                        {status}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-
-          <Controller
+          <FormTextArea
             name='description'
+            label='Description'
             control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                {/* Field content decreases the gap between the label and the description */}
-                <FieldContent>
-                  <FieldLabel htmlFor={field.name}>Description</FieldLabel>
-                  <FieldDescription>Be as specific as possible</FieldDescription>
-                </FieldContent>
-                <Textarea
-                  id={field.name}
-                  {...field}
-                  aria-invalid={fieldState.invalid}
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
+            description='Be as specific as possible'
           />
 
           <FieldSet>
@@ -145,75 +101,22 @@ export default function Home() {
             </FieldContent>
 
             <FieldGroup data-slot='checkbox-group'>
-              <Controller
+              <FormCheckbox
                 name='notifications.email'
+                label='Email'
                 control={form.control}
-                render={({ field: { onChange, value, ...restField }, fieldState }) => (
-                  <Field
-                    data-invalid={fieldState.invalid}
-                    orientation='horizontal'
-                  >
-                    <Checkbox
-                      {...restField}
-                      checked={value}
-                      onCheckedChange={onChange}
-                      aria-invalid={fieldState.invalid}
-                    />
-                    {/* With orientation='horizontal', the error would show all the way to the right,
-                     so we wrap the label and error in a FieldContent to push the error to a new line
-                     */}
-                    <FieldContent>
-                      <FieldLabel htmlFor={restField.name}>Email</FieldLabel>
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                    </FieldContent>
-                  </Field>
-                )}
               />
 
-              <Controller
+              <FormCheckbox
                 name='notifications.sms'
+                label='Text'
                 control={form.control}
-                render={({ field: { onChange, value, ...restField }, fieldState }) => (
-                  <Field
-                    data-invalid={fieldState.invalid}
-                    orientation='horizontal'
-                  >
-                    <Checkbox
-                      {...restField}
-                      checked={value}
-                      onCheckedChange={onChange}
-                      aria-invalid={fieldState.invalid}
-                    />
-
-                    <FieldContent>
-                      <FieldLabel htmlFor={restField.name}>Text</FieldLabel>
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                    </FieldContent>
-                  </Field>
-                )}
               />
 
-              <Controller
+              <FormCheckbox
                 name='notifications.push'
+                label='In App'
                 control={form.control}
-                render={({ field: { onChange, value, ...restField }, fieldState }) => (
-                  <Field
-                    data-invalid={fieldState.invalid}
-                    orientation='horizontal'
-                  >
-                    <Checkbox
-                      {...restField}
-                      checked={value}
-                      onCheckedChange={onChange}
-                      aria-invalid={fieldState.invalid}
-                    />
-
-                    <FieldContent>
-                      <FieldLabel htmlFor={restField.name}>In App</FieldLabel>
-                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                    </FieldContent>
-                  </Field>
-                )}
               />
             </FieldGroup>
           </FieldSet>
