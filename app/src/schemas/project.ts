@@ -6,10 +6,7 @@ export const projectSchema = z.object({
   name: z.string().min(1),
   status: z.enum(PROJECT_STATUS),
   // if no description is provided, set it to undefined to avoid storing an empty string in database
-  description: z
-    .string()
-    .optional()
-    .transform((value) => value || undefined),
+  description: z.string().transform((value) => value || undefined),
   notifications: z.object({
     email: z.boolean(),
     sms: z.boolean(),
